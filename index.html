@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation -->
+        <div class="top-nav">
+            <h1 class="app-title">HABIT TRACKER</h1>
+            <div class="nav-controls">
+                <div class="view-selector">
+                    <button class="view-btn active" data-view="month" onclick="switchView('month')">Month</button>
+                    <button class="view-btn" data-view="year" onclick="switchView('year')">Year</button>
+                </div>
+                <button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙</button>
+                <button class="add-habit-btn" onclick="openAddHabitModal()">+ Add Habit</button>
+            </div>
+        </div>
+
+        <!-- Month/Year Navigation -->
+        <div class="period-nav">
+            <button class="nav-arrow" onclick="navigatePeriod(-1)">←</button>
+            <h2 class="current-period" id="currentPeriod">December 2025</h2>
+            <button class="nav-arrow" onclick="navigatePeriod(1)">→</button>
+            <button class="today-btn" onclick="goToToday()">Today</button>
+        </div>
+
+        <!-- OVERVIEW SECTION -->
+        <div class="overview-section">
+            <h3 class="section-title">OVERVIEW</h3>
+            <div class="overview-grid" id="overviewGrid">
+                <!-- Weekly overview bars will be generated here -->
+            </div>
+        </div>
+
+        <!-- MAIN TRACKER SECTION -->
+        <div class="tracker-container">
+            <!-- Left: Habits Table -->
+            <div class="habits-table-container">
+                <table class="habits-table" id="habitsTable">
+                    <thead>
+                        <tr>
+                            <th class="habit-name-col">Habit Name</th>
+                            <th class="goal-col">Goal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="habitsTableBody">
+                        <!-- Habits will be added here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Center: Calendar Grid -->
+            <div class="calendar-grid-container" id="calendarGridContainer">
+                <!-- Calendar will be generated here -->
+            </div>
+
+            <!-- Right: Progress Panel -->
+            <div class="progress-panel" id="progressPanel">
+                <div class="progress-header">
+                    <h4>Progress</h4>
+                </div>
+                <!-- Progress bars will be generated here -->
+            </div>
+        </div>
+
+        <!-- CHARTS & INSIGHTS SECTION -->
+        <div class="charts-insights-section">
+            <h3 class="section-title">📊 Insights & Analytics</h3>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h4>Completion Rate by Habit</h4>
+                    <canvas id="habitsPieChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h4>Weekly Progress</h4>
+                    <canvas id="weeklyBarChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h4>Overall Performance</h4>
+                    <canvas id="performanceChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h4>Best Streaks</h4>
+                    <canvas id="streaksChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUICK NOTES & TASKS -->
+        <div class="notes-section">
+            <h3 class="section-title">📝 Quick Notes & Tasks</h3>
+            <div class="notes-container">
+                <div class="notes-input-area">
+                    <textarea id="quickNotes" placeholder="Add your daily notes, goals, or other tasks here..."></textarea>
+                    <button onclick="saveNotes()" class="btn-save-notes">Save Notes</button>
+                    
+                    <!-- Saved Notes Display -->
+                    <div class="saved-notes-display" id="savedNotesDisplay">
+                        <h4>💾 Saved Notes</h4>
+                        <div class="saved-notes-content" id="savedNotesContent">
+                            <p class="no-notes-text">No notes saved yet. Write something and click Save!</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="quick-tasks">
+                    <h4>Other Tasks</h4>
+                    <div class="task-input">
+                        <input type="text" id="newTaskInput" placeholder="Add a quick task..." maxlength="100">
+                        <button onclick="addQuickTask()" class="btn-add-task">+</button>
+                    </div>
+                    <ul id="tasksList" class="tasks-list">
+                        <!-- Tasks will be added here -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Habit Modal -->
+    <div class="modal" id="addHabitModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Habit</h3>
+                <button class="close-modal" onclick="closeAddHabitModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <label>Habit Name</label>
+                <input type="text" id="newHabitName" placeholder="e.g., Morning Exercise, Read 30 min" maxlength="50">
+                
+                <label>Monthly Goal (days)</label>
+                <input type="number" id="newHabitGoal" value="30" min="1" max="31">
+                
+                <label>Color</label>
+                <div class="color-picker">
+                    <div class="color-option" data-color="#F4C7AB" style="background: #F4C7AB"></div>
+                    <div class="color-option" data-color="#FFF1B8" style="background: #FFF1B8"></div>
+                    <div class="color-option" data-color="#CDECEC" style="background: #CDECEC"></div>
+                    <div class="color-option" data-color="#EED6E6" style="background: #EED6E6"></div>
+                    <div class="color-option" data-color="#D4E5FF" style="background: #D4E5FF"></div>
+                    <div class="color-option" data-color="#FFE5D9" style="background: #FFE5D9"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeAddHabitModal()">Cancel</button>
+                <button class="btn-save" onclick="saveNewHabit()">Add Habit</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
